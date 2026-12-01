@@ -157,8 +157,9 @@ ol.steps li.sug::before{background:var(--greenbg);color:var(--green)}
       <p class="lead" id="lead">Las recetas de su cuaderno, pasadas a limpio. En <i>verde y cursiva</i>, lo que no está en el cuaderno y se ha añadido para completarlas.</p>
     </div>
     <div class="tacts">
+      <button class="btn pri" id="inst" hidden>Instalar app</button>
       <button class="btn pri" id="add">+ Nueva receta</button>
-      <button class="btn" id="setb"><span class="st" id="st">Ajustes</span></button>
+      <button class="btn" id="setb"><span class="st" id="st">Ajustes y sincronizar</span></button>
     </div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
@@ -338,7 +339,7 @@ function drawSet(){
    <div class="row"><button class="btn" id="scp">Copiar código</button><button class="btn" id="ssh">Ver código</button></div><div id="scode"></div>
    <div class="row"><button class="btn danger" id="soff">Desconectar este móvil</button></div>`
   :`<p>Las recetas que añadas se guardan en este móvil. Para tenerlas también en el de Teresa, conecta el recetario a tu GitHub. Se guardan en un archivo privado que solo ves tú.</p>
-   <ol><li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Recetario%20de%20Teresa" target="_blank" rel="noopener">esta página de GitHub</a> (con tu cuenta).</li><li>En «Expiration» elige «No expiration». Deja marcada solo la casilla «gist».</li><li>Pulsa «Generate token», copia la clave (empieza por ghp_) y pégala aquí.</li></ol>
+   <ol><li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Recetario%20de%20Teresa" target="_blank" rel="noopener">esta página de GitHub</a> (con tu cuenta).</li><li>En «Expiration» elige «No expiration». Deja marcada solo la casilla «gist».</li><li>Baja hasta el final y pulsa «Generate token».</li><li>GitHub te enseña la clave una sola vez, en un recuadro verde que empieza por <b>ghp_</b>. Pulsa el icono de copiar que tiene al lado.</li><li>Vuelve a esta app y pégala aquí abajo.</li></ol>
    <label class="fld"><span>Clave de GitHub</span><input type="password" id="stk" autocomplete="off" placeholder="ghp_…"></label>
    <div class="row"><button class="btn pri" id="scn">Conectar</button></div>
    <p>¿Ya está conectado en el otro móvil? Pega aquí su código:</p>
@@ -346,7 +347,7 @@ function drawSet(){
    <div class="row"><button class="btn" id="slk">Usar código</button></div>`}
   <p class="msg" id="smsg"></p></section>
   <section class="sec"><h3>Instalar como app</h3><p>Así se abre desde la pantalla de inicio y funciona sin internet.</p>
-   ${instEv?`<div class="row"><button class="btn pri" id="sin">Instalar</button></div>`:`<p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».<br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>`}</section>
+   ${instEv?`<div class="row"><button class="btn pri" id="sin">Instalar</button></div>`:`<p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».<br><b>Samsung Internet:</b> menú ≡ → «Añadir página a» → «Pantalla de inicio».<br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>`}</section>
   <section class="sec"><h3>Copia de seguridad</h3><p>Descarga un archivo con tus recetas nuevas, los cambios y las fotos, o recupera uno.</p>
    <div class="row"><button class="btn" id="sdl">Descargar copia</button><button class="btn" id="sim">Importar copia</button></div></section></div>`;
 }
@@ -359,7 +360,7 @@ async function setAct(id){
     if(id==="slk"){const c=$("slc").value.trim();if(!c.startsWith("RT1:"))throw new Error("Ese código no es válido.");const o=JSON.parse(atob(c.slice(4)));m("Conectando…");await connect(o.t,o.g);return drawSet()}
     if(id==="scp"){await navigator.clipboard.writeText(linkCode());return toast("Código copiado")}
     if(id==="ssh"){$("scode").innerHTML=`<div class="code">${esc(linkCode())}</div>`;return}
-    if(id==="soff")return ask("¿Desconectar este móvil de GitHub?","Desconectar",async()=>{SY=null;await idb.set("sync",null);status("","Ajustes");drawSet();$("set").open||$("set").showModal()});
+    if(id==="soff")return ask("¿Desconectar este móvil de GitHub?","Desconectar",async()=>{SY=null;await idb.set("sync",null);status("","Ajustes y sincronizar");drawSet();$("set").open||$("set").showModal()});
     if(id==="sin"){instEv.prompt();await instEv.userChoice;instEv=null;return drawSet()}
     if(id==="sdl"){const ph={};Object.values(CH).forEach(r=>(r.photos||[]).forEach(p=>PH[p]&&(ph[p]=PH[p])));
       const b=new Blob([JSON.stringify({app:"recetario-teresa",v:1,changes:CH,photos:ph})],{type:"application/json"});
@@ -374,7 +375,8 @@ $("imp").addEventListener("change",async e=>{
     CH=merge(CH,o.changes);await idb.set("changes",CH);refresh();toast("Copia importada");later();
   }catch(err){toast("Ese archivo no es una copia del recetario")}
 });
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;if($("set").open)drawSet()});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("inst").hidden=false;if($("set").open)drawSet()});
+window.addEventListener("appinstalled",()=>{instEv=null;$("inst").hidden=true;toast("App instalada")});
 
 /* ---------- eventos ---------- */
 document.addEventListener("click",async e=>{
@@ -386,7 +388,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.rmph){EP=EP.filter(p=>p!==t.dataset.rmph);drawThumbs();return}
   if(t.classList.contains("ph")){$("lbi").src=t.dataset.src;$("lb").showModal();return}
   const a={clr(){cat="";tags.clear();$("q").value="";drawTabs();render()},dx(){$("dlg").close()},ckb:cook,cx(){$("cook").close()},pv(){move(-1)},nx(){move(1)},lbx(){$("lb").close()},
-    add(){edit(null)},edb(){edit(cur)},ex(){$("ed").close()},ex2(){$("ed").close()},setb(){drawSet();$("set").showModal()},
+    add(){edit(null)},async inst(){if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$("inst").hidden=true},edb(){edit(cur)},ex(){$("ed").close()},ex2(){$("ed").close()},setb(){drawSet();$("set").showModal()},
     edel(){const id=$("ed").dataset.id;ask("¿Borrar esta receta?","Borrar",()=>del(id))}}[t.id];
   if(a)a();
 });
@@ -412,7 +414,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
   }catch(e){toast("Este navegador no deja guardar recetas nuevas")}
   refresh();
   const h=location.hash.slice(1);if(h)open(h,false);
-  if(SY?.token){status("","Ajustes");sync()}
+  if(SY?.token){status("","Ajustes y sincronizar");sync()}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 }
