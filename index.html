@@ -20,7 +20,7 @@
    COLOUR notebook-white paper, ballpoint blue ink, spiral green for "sugerencia", one colour per section tab
    TYPE Caveat 700 (her handwritten capitals) + Figtree for reading
    LAYOUT title + actions, tab index, search and filters, card grid; phone: one column, sheets full screen */
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#11141b);--paper:light-dark(#ffffff,#1a1e28);--ink:light-dark(#1b2232,#e9ebf1);--soft:light-dark(#5a6274,#a4abbc);--line:light-dark(#e3e0d8,#2b3141);--blue:light-dark(#1e3d9e,#93abff);--green:light-dark(#2d7a39,#86d692);--greenbg:light-dark(#edf6ee,#18271c);--chip:light-dark(#efede7,#232836);--red:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#1d2125);--paper:light-dark(#ffffff,#272c31);--ink:light-dark(#1b2232,#eeebe4);--soft:light-dark(#5a6274,#aeb2b8);--line:light-dark(#e3e0d8,#383e45);--blue:light-dark(#1e3d9e,#b9c8ff);--green:light-dark(#2d7a39,#9ad9a5);--greenbg:light-dark(#edf6ee,#24352a);--chip:light-dark(#efede7,#31373e);--red:light-dark(#b3261e,#ff9b92)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -33,6 +33,15 @@ h1{font:700 clamp(44px,6vw,64px)/1 Caveat,cursive;color:var(--blue);margin:0;let
 .lead{margin:6px 0 0;color:var(--soft);max-width:60ch}
 .lead i{color:var(--green)}
 .tacts{display:flex;gap:8px;flex-wrap:wrap}
+.ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.strip{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;font-size:40px}
+.strip .ic{color:var(--c);transform:rotate(var(--r))}
+.tab .ic{font-size:20px;color:var(--c,var(--blue))}
+.tab[aria-pressed=true] .ic{color:#fff}
+.card .dd{position:absolute;top:12px;right:12px;font-size:30px;color:var(--c);opacity:.75}
+.card b{padding-right:30px}
+.grp h2 .ic{font-size:34px;color:var(--c)}
+.dh .cat{display:flex;align-items:center;gap:6px}.dh .cat .ic{font-size:22px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
 .tab{border:0;background:var(--paper);border-radius:10px 10px 4px 4px;padding:9px 14px 8px;min-height:44px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 4px 0 var(--c,var(--blue)),0 0 0 1px var(--line);font-weight:600;font-size:15px}
 .tab small{color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums}
@@ -49,7 +58,6 @@ h1{font:700 clamp(44px,6vw,64px)/1 Caveat,cursive;color:var(--blue);margin:0;let
 .count{color:var(--soft);font-size:14px;margin-inline-start:auto;white-space:nowrap}
 main{max-width:1280px;margin:0 auto;padding:8px max(4vw,16px) 64px}
 .grp h2{font:700 34px/1.1 Caveat,cursive;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
-.grp h2::before{content:"";width:16px;height:16px;border-radius:4px;background:var(--c)}
 .grp h2 span{font:500 14px Figtree,sans-serif;color:var(--soft)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{position:relative;text-align:left;border:0;background:var(--paper);border-radius:6px 14px 14px 14px;padding:20px 16px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px var(--line),0 2px 0 var(--line);transition:transform .15s,box-shadow .15s}
@@ -145,7 +153,7 @@ ol.steps li.sug::before{background:var(--greenbg);color:var(--green)}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
 #toast.on{opacity:1}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.dh{grid-template-columns:minmax(0,1fr)}.acts{grid-row:auto;grid-column:auto;justify-content:flex-start;margin-top:6px}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.tabs,.fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.tabs{padding-bottom:4px}.tabs>*,.fl>*{flex:none}.fl{width:calc(100% + 32px)}dialog,#ed,#set,#ask{max-width:100vw;max-height:100dvh;margin:0;height:100dvh}.det,.ck,.sheet{border-radius:0;max-height:100dvh;min-height:100dvh}.count{width:100%;margin:0}.grid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip{font-size:32px;gap:4px 12px}.top{grid-template-columns:minmax(0,1fr)}.tabs,.fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.tabs{padding-bottom:4px}.tabs>*,.fl>*{flex:none}.fl{width:calc(100% + 32px)}dialog,#ed,#set,#ask{max-width:100vw;max-height:100dvh;margin:0;height:100dvh}.det,.ck,.sheet{border-radius:0;max-height:100dvh;min-height:100dvh}.count{width:100%;margin:0}.grid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
@@ -162,6 +170,7 @@ ol.steps li.sug::before{background:var(--greenbg);color:var(--green)}
       <button class="btn" id="setb"><span class="st" id="st">Ajustes y sincronizar</span></button>
     </div>
   </div>
+  <div class="strip" id="strip" aria-hidden="true"></div>
   <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 </header>
 <div class="bar"><div>
@@ -184,6 +193,19 @@ const CATS=[["desayunos","Desayunos","#e2a32e"],["dulces","Dulces de horno y mic
 const TAGS=[["fav","★★★ Favoritas"],["peques","Para peques"],["horno","Horno"],["micro","Micro"],["fuego","Fuego"],["airfryer","Airfryer"],["frio","En frío"],["sinazucar","Sin azúcar"],["congelable","Congelable"]];
 const TL=Object.fromEntries(TAGS.map(([k,v])=>[k,k==="fav"?"★★★":v]));
 const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
+const DD={desayunos:'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/><path d="M3 21h14"/>',
+dulces:'<path d="M5 12h14l-2 8H7z"/><path d="M9.5 12l.5 8M14.5 12l-.5 8"/><path d="M5 12a3 3 0 0 1 2-5 5 5 0 0 1 10 0 3 3 0 0 1 2 5"/><path d="M12 4V2.5"/>',
+verduras:'<path d="M4 20l9-11a3 3 0 0 1 4 4L6 21z"/><path d="M16 8c-.5-2 .5-4.5 2.5-5M17 9c2 .5 4 0 5-2M16.5 8.5l3-3"/><path d="M9 15l1.5 1M11.5 12l1.5 1"/>',
+legumbres:'<path d="M7 3h10v3H7z"/><path d="M7 6h10l1 3v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9z"/><circle cx="10" cy="14" r="1.6"/><circle cx="14" cy="16.5" r="1.6"/><circle cx="13.5" cy="12" r="1.6"/>',
+pescado:'<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0z"/><path d="M17 12l4-4v8z"/><circle cx="8" cy="11" r=".6"/><path d="M11 9.5c1 1.5 1 3.5 0 5"/>',
+pasta:'<circle cx="12" cy="14" r="7.5"/><path d="M8 13.5c1-2 3-2 4 0s3 2 4 0M8.5 16.5c1-1.5 2.5-1.5 3.5 0s2.5 1.5 3.5 0"/><path d="M19 2v5M21 2v5M20 7v-5"/>',
+hamburguesas:'<path d="M4 11a8 6 0 0 1 16 0z"/><path d="M3 14h18"/><path d="M4 17h16a2 2 0 0 1-2 2.5H6A2 2 0 0 1 4 17z"/><path d="M9 8h.01M12.5 7h.01M15 9h.01"/>',
+huevos:'<path d="M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11z"/><path d="M9 13c.5-2 1.5-3 3-3.5"/>',
+ensaladas:'<path d="M3 12h18a9 8 0 0 1-18 0z"/><path d="M8 12c-1.5-3-.5-6 3-7 0 3-1 5-3 7zM13 12c0-3 2-5 5.5-5-1 3-2.5 4.5-5.5 5z"/>',
+sopas:'<path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2 11h2M20 11h2"/><path d="M9 4c0 1.5 1 1.5 1 3M13 4c0 1.5 1 1.5 1 3"/>',
+postres:'<path d="M6 19h12l-2-9H8z"/><path d="M8 10c1.5-1.5 6.5-1.5 8 0"/><path d="M4 21h16"/><circle cx="12" cy="6.5" r="1.3"/>'};
+const icon=(k,cl="ic")=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true">${DD[k]||""}</svg>`;
+
 const DESC="Recetario de Teresa · sincronización (no borrar)";
 const API="https://api.github.com";
 const $=id=>document.getElementById(id);
@@ -211,16 +233,18 @@ function build(){
 
 /* ---------- lista ---------- */
 const pill=t=>`<span class="p ${esc(t)}">${esc(TL[t]||t)}</span>`;
-const card=r=>`<button class="card" data-id="${esc(r.id)}" style="--c:${CM[r.cat][2]}">${r.photos[0]&&imgSrc(PH[r.photos[0]])?`<img src="${esc(imgSrc(PH[r.photos[0]]))}" alt="" loading="lazy">`:""}<b>${esc(r.title)}</b><span class="prev">${esc((r.combos.length?r.combos:r.ing.filter(s=>!/^[~#]/.test(s))).slice(0,4).join(" · "))}</span><span class="pills">${r.pages.length?"":'<span class="p nueva">Nueva</span>'}${r.tags.map(pill).join("")}</span></button>`;
+const card=r=>`<button class="card" data-id="${esc(r.id)}" style="--c:${CM[r.cat][2]}">${icon(r.cat,"ic dd")}${r.photos[0]&&imgSrc(PH[r.photos[0]])?`<img src="${esc(imgSrc(PH[r.photos[0]]))}" alt="" loading="lazy">`:""}<b>${esc(r.title)}</b><span class="prev">${esc((r.combos.length?r.combos:r.ing.filter(s=>!/^[~#]/.test(s))).slice(0,4).join(" · "))}</span><span class="pills">${r.pages.length?"":'<span class="p nueva">Nueva</span>'}${r.tags.map(pill).join("")}</span></button>`;
+const ROT=[-8,6,-4,9,-10,5,-6,8,-3,7,-9];
+function drawStrip(){$("strip").innerHTML=CATS.map(([k,,c],i)=>`<span style="--c:${c};--r:${ROT[i]}deg;display:inline-flex">${icon(k)}</span>`).join("")}
 function drawTabs(){
-  $("tabs").innerHTML=`<button class="tab" data-c="" aria-pressed="${!cat}">Todas <small>${R.length}</small></button>`+CATS.map(([k,n,c])=>`<button class="tab" data-c="${k}" style="--c:${c}" aria-pressed="${cat===k}">${esc(n)} <small>${R.filter(r=>r.cat===k).length}</small></button>`).join("");
+  $("tabs").innerHTML=`<button class="tab" data-c="" aria-pressed="${!cat}">Todas <small>${R.length}</small></button>`+CATS.map(([k,n,c])=>`<button class="tab" data-c="${k}" style="--c:${c}" aria-pressed="${cat===k}">${icon(k)}${esc(n)} <small>${R.filter(r=>r.cat===k).length}</small></button>`).join("");
   $("filters").innerHTML=TAGS.map(([k,v])=>`<button class="f" data-t="${k}" aria-pressed="${tags.has(k)}">${esc(v)}</button>`).join("");
 }
 function render(){
   const q=norm($("q").value.trim());
   const list=R.filter(r=>(!cat||r.cat===cat)&&[...tags].every(t=>r.tags.includes(t))&&(!q||q.split(/\s+/).every(w=>r._s.includes(w))));
   $("count").textContent=list.length===R.length?`${R.length} recetas`:`${list.length} de ${R.length} recetas`;
-  $("out").innerHTML=CATS.map(([k,n,c])=>{const rs=list.filter(r=>r.cat===k);return rs.length?`<section class="grp" style="--c:${c}"><h2>${esc(n)} <span>${rs.length}</span></h2><div class="grid">${rs.map(card).join("")}</div></section>`:""}).join("")||`<div class="empty"><p>No hay ninguna receta con esos filtros.</p><button class="btn" id="clr">Quitar filtros</button></div>`;
+  $("out").innerHTML=CATS.map(([k,n,c])=>{const rs=list.filter(r=>r.cat===k);return rs.length?`<section class="grp" style="--c:${c}"><h2>${icon(k)}${esc(n)} <span>${rs.length}</span></h2><div class="grid">${rs.map(card).join("")}</div></section>`:""}).join("")||`<div class="empty"><p>No hay ninguna receta con esos filtros.</p><button class="btn" id="clr">Quitar filtros</button></div>`;
 }
 function refresh(){build();drawTabs();render();if(cur&&$("dlg").open){const r=R.find(x=>x.id===cur.id);r?open(r.id,false):$("dlg").close()}}
 
@@ -230,7 +254,7 @@ const st=s=>s.startsWith("~")?`<li class="sug"><span><span class="sg">sugerencia
 const pics=r=>[...r.photos.filter(p=>imgSrc(PH[p])).map(p=>[imgSrc(PH[p]),"Foto"]),...r.pages.map(p=>[pg(p),`Página ${p} escrita a mano`])];
 function open(id,push=true){
   const r=R.find(x=>x.id===id);if(!r)return;cur=r;const c=CM[r.cat];
-  $("dlg").innerHTML=`<article class="det" style="--c:${c[2]}"><div class="dh"><div><div class="cat">${esc(c[1])}</div><h2 id="dt">${esc(r.title)}</h2>
+  $("dlg").innerHTML=`<article class="det" style="--c:${c[2]}"><div class="dh"><div><div class="cat">${icon(r.cat)}${esc(c[1])}</div><h2 id="dt">${esc(r.title)}</h2>
   <div class="meta">${r.serves?`<span>${/persona/.test(r.serves)?"Para":"Salen"} ${esc(r.serves)}</span>`:""}${r.pages.length?`<span>Página ${r.pages.map(esc).join(" y ")} del cuaderno</span>`:""}${r.tags.map(pill).join("")}</div></div>
   <div class="acts"><button class="btn pri" id="ckb"${r.steps.length?"":" disabled"}>Modo cocina</button><button class="btn" id="edb">Editar</button><button class="btn" id="dx" aria-label="Cerrar">✕</button></div></div>
   <div class="cols"><div><h3>Ingredientes</h3><ul class="ing">${r.ing.map(li).join("")}</ul>
@@ -346,6 +370,7 @@ function drawSet(){
    <label class="fld"><span>Tengo un código</span><input type="text" id="slc" autocomplete="off" placeholder="RT1:…"></label>
    <div class="row"><button class="btn" id="slk">Usar código</button></div>`}
   <p class="msg" id="smsg"></p></section>
+  <section class="sec"><h3>Aspecto</h3><div class="row">${[["auto","Automático"],["light","Claro"],["dark","Oscuro"]].map(([k,n])=>`<button class="f" data-theme-set="${k}" aria-pressed="${(localStorage.getItem("tema")||"auto")===k}">${n}</button>`).join("")}</div></section>
   <section class="sec"><h3>Instalar como app</h3><p>Así se abre desde la pantalla de inicio y funciona sin internet.</p>
    ${instEv?`<div class="row"><button class="btn pri" id="sin">Instalar</button></div>`:`<p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».<br><b>Samsung Internet:</b> menú ≡ → «Añadir página a» → «Pantalla de inicio».<br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>`}</section>
   <section class="sec"><h3>Copia de seguridad</h3><p>Descarga un archivo con tus recetas nuevas, los cambios y las fotos, o recupera uno.</p>
@@ -381,6 +406,7 @@ window.addEventListener("appinstalled",()=>{instEv=null;$("inst").hidden=true;to
 /* ---------- eventos ---------- */
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.themeSet){setTheme(t.dataset.themeSet);return drawSet()}
   if(t.closest("#set")&&t.id)return setAct(t.id);
   if(t.dataset.id)return open(t.dataset.id);
   if(t.classList.contains("tab")){cat=t.dataset.c;drawTabs();render();return}
@@ -405,6 +431,8 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&(
 window.addEventListener("online",()=>SY&&sync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SY)sync()});
 
+function setTheme(k){try{localStorage.setItem("tema",k)}catch(e){}if(k==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.dataset.theme=k}
+try{setTheme(localStorage.getItem("tema")||"auto")}catch(e){}
 /* ---------- arranque ---------- */
 (async()=>{
   try{SEED=await (await fetch("recetas.json")).json()}catch(e){$("out").innerHTML='<p class="empty">No se han podido cargar las recetas. Recarga la página.</p>';return}
@@ -412,7 +440,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
     const ids=new Set();Object.values(CH).forEach(r=>(r.photos||[]).forEach(p=>ids.add(p)));
     for(const p of ids){const v=await idb.get("ph:"+p);if(v)PH[p]=v}
   }catch(e){toast("Este navegador no deja guardar recetas nuevas")}
-  refresh();
+  drawStrip();refresh();
   const h=location.hash.slice(1);if(h)open(h,false);
   if(SY?.token){status("","Ajustes y sincronizar");sync()}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
