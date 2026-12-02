@@ -167,7 +167,7 @@ ol.steps li.sug::before{background:var(--greenbg);color:var(--green)}
     <div class="tacts">
       <button class="btn pri" id="inst" hidden>Instalar app</button>
       <button class="btn pri" id="add">+ Nueva receta</button>
-      <button class="btn" id="setb"><span class="st" id="st">Ajustes y sincronizar</span></button>
+      <button class="btn" id="setb"><span class="st" id="st"></span>Ajustes</button>
     </div>
   </div>
   <div class="strip" id="strip" aria-hidden="true"></div>
@@ -315,7 +315,7 @@ function ask(text,okText,fn){$("ask").innerHTML=`<div class="sheet"><h2>${esc(te
 async function del(id){CH[id]={id,del:true,u:Date.now()};await idb.set("changes",CH);$("ed").close();$("dlg").open&&$("dlg").close();refresh();toast("Receta borrada");later()}
 
 /* ---------- sincronización con GitHub (gist privado) ---------- */
-function status(c,t){sstate={c,t};const e=$("st");e.className="st "+c;e.textContent=t;if($("set").open)drawSet()}
+function status(c,t){sstate={c,t};const e=$("st");e.className="st "+c;e.title=t;if($("set").open)drawSet()}
 async function gh(path,{method="GET",body,token}={}){
   const r=await fetch(API+path,{method,cache:"no-store",headers:{Authorization:"Bearer "+(token||SY.token),Accept:"application/vnd.github+json",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
   if(!r.ok){const e=new Error(r.status===401?"La clave de GitHub no vale o ha caducado.":r.status===403||r.status===429?"GitHub pide esperar un poco. Prueba en unos minutos.":r.status===404?"No encuentro el recetario en GitHub. ¿La clave tiene el permiso «gist»?":"GitHub ha respondido "+r.status+".");e.status=r.status;throw e}
@@ -341,14 +341,14 @@ async function sync(){
     const up=[...need].filter(p=>PH[p]&&!g.files["foto-"+p+".txt"]);
     for(let i=0;i<up.length;i+=3){const files={};up.slice(i,i+3).forEach(p=>files["foto-"+p+".txt"]={content:PH[p]});await gh(`/gists/${SY.gistId}`,{method:"PATCH",body:{files}})}
     const out=canon(CH);if(out!==rtxt)await gh(`/gists/${SY.gistId}`,{method:"PATCH",body:{files:{"recetario.json":{content:out}}}});
-    SY.last=Date.now();await idb.set("sync",SY);if(changed||got)refresh();
+    SY.err=null;SY.last=Date.now();await idb.set("sync",SY);if(changed||got)refresh();
     status("ok","Sincronizado "+new Date(SY.last).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));
-  }catch(e){status("err","Sin sincronizar");SY.err=e.message}finally{busy=false;if(again){again=false;sync()}}
+  }catch(e){SY.err=e.message||"No se ha podido sincronizar.";status("err","Sin sincronizar")}finally{busy=false;if(again){again=false;sync()}}
 }
 async function connect(token,gistId){
-  token=token.trim();if(!token)throw new Error("Pega la clave primero.");
+  token=String(token).trim();if(!token)throw new Error("Pega la clave primero.");
   await gh("/user",{token});const id=gistId||await findOrCreate(token);
-  SY={token,gistId:id,last:null};await idb.set("sync",SY);await sync();
+  SY={token,gistId:id,last:null};await idb.set("sync",SY);await sync();if(SY.err&&sstate.c==="err")throw new Error(SY.err);
 }
 const linkCode=()=>"RT1:"+btoa(JSON.stringify({t:SY.token,g:SY.gistId}));
 
@@ -367,8 +367,8 @@ function drawSet(){
    <label class="fld"><span>Clave de GitHub</span><input type="password" id="stk" autocomplete="off" placeholder="ghp_…"></label>
    <div class="row"><button class="btn pri" id="scn">Conectar</button></div>
    <p>¿Ya está conectado en el otro móvil? Pega aquí su código:</p>
-   <label class="fld"><span>Tengo un código</span><input type="text" id="slc" autocomplete="off" placeholder="RT1:…"></label>
-   <div class="row"><button class="btn" id="slk">Usar código</button></div>`}
+   <label class="fld"><span>Tengo un código</span><textarea id="slc" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="RT1:…"></textarea></label>
+   <div class="row"><button class="btn" id="slp">Pegar</button><button class="btn pri" id="slk">Usar código</button></div>`}
   <p class="msg" id="smsg"></p></section>
   <section class="sec"><h3>Aspecto</h3><div class="row">${[["auto","Automático"],["light","Claro"],["dark","Oscuro"]].map(([k,n])=>`<button class="f" data-theme-set="${k}" aria-pressed="${(localStorage.getItem("tema")||"auto")===k}">${n}</button>`).join("")}</div></section>
   <section class="sec"><h3>Instalar como app</h3><p>Así se abre desde la pantalla de inicio y funciona sin internet.</p>
@@ -382,10 +382,11 @@ async function setAct(id){
     if(id==="sx")return $("set").close();
     if(id==="sn")return sync();
     if(id==="scn"){m("Conectando…");await connect($("stk").value);return drawSet()}
-    if(id==="slk"){const c=$("slc").value.trim();if(!c.startsWith("RT1:"))throw new Error("Ese código no es válido.");const o=JSON.parse(atob(c.slice(4)));m("Conectando…");await connect(o.t,o.g);return drawSet()}
+    if(id==="slp"){try{$("slc").value=await navigator.clipboard.readText()}catch(e){m("Mantén pulsado el recuadro y elige «Pegar».")}return}
+    if(id==="slk"){const raw=$("slc").value.replace(/\s+/g,"");const mm=raw.match(/RT1:?([A-Za-z0-9+/_-]+=*)/i);if(!mm)throw new Error("No encuentro el código. Tiene que empezar por RT1:");let o;try{o=JSON.parse(atob(mm[1].replace(/-/g,"+").replace(/_/g,"/")))}catch(e){throw new Error("El código está incompleto. Cópialo entero otra vez, del principio al final.")}if(!o.t||!o.g)throw new Error("El código está incompleto.");m("Conectando…");await connect(o.t,o.g);toast("¡Conectado!");return drawSet()}
     if(id==="scp"){await navigator.clipboard.writeText(linkCode());return toast("Código copiado")}
     if(id==="ssh"){$("scode").innerHTML=`<div class="code">${esc(linkCode())}</div>`;return}
-    if(id==="soff")return ask("¿Desconectar este móvil de GitHub?","Desconectar",async()=>{SY=null;await idb.set("sync",null);status("","Ajustes y sincronizar");drawSet();$("set").open||$("set").showModal()});
+    if(id==="soff")return ask("¿Desconectar este móvil de GitHub?","Desconectar",async()=>{SY=null;await idb.set("sync",null);status("","Sin conectar");drawSet();$("set").open||$("set").showModal()});
     if(id==="sin"){instEv.prompt();await instEv.userChoice;instEv=null;return drawSet()}
     if(id==="sdl"){const ph={};Object.values(CH).forEach(r=>(r.photos||[]).forEach(p=>PH[p]&&(ph[p]=PH[p])));
       const b=new Blob([JSON.stringify({app:"recetario-teresa",v:1,changes:CH,photos:ph})],{type:"application/json"});
@@ -442,7 +443,7 @@ try{setTheme(localStorage.getItem("tema")||"auto")}catch(e){}
   }catch(e){toast("Este navegador no deja guardar recetas nuevas")}
   drawStrip();refresh();
   const h=location.hash.slice(1);if(h)open(h,false);
-  if(SY?.token){status("","Ajustes y sincronizar");sync()}
+  if(SY?.token){status("","Sin conectar");sync()}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 }
