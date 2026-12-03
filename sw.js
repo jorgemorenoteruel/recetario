@@ -1,5 +1,5 @@
 // Recetario de Teresa: funciona sin conexión. Sube VERSION al cambiar archivos.
-const VERSION = "recetario-v7";
+const VERSION = "recetario-v8";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./recetas.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
