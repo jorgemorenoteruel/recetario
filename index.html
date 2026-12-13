@@ -297,6 +297,11 @@ dialog[open]>*{animation:up .28s cubic-bezier(.2,.8,.2,1)}
 .shl small{display:block;color:var(--soft);font-size:12.5px}
 .shl li.on span{color:var(--soft);text-decoration:line-through}
 .shl li.on small{text-decoration:none}
+.serv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 8px;font-weight:600}
+.serv .btn{min-width:40px;min-height:40px;padding:0;font-size:20px}
+.serv b{min-width:2.2em;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.serv small{width:100%;color:var(--soft);font-weight:500;font-size:13px}
+.p.sob{background:#6c8ebf33;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -333,8 +338,8 @@ dialog[open]>*{animation:up .28s cubic-bezier(.2,.8,.2,1)}
 <button class="btn pri" id="tchip" hidden></button>
 <script>
 {
-const CATS=[["desayunos","Desayunos","#e2a32e"],["dulces","Dulces de horno y micro","#d4608a"],["verduras","Verduras","#3c9650"],["legumbres","Legumbres","#a7773b"],["carnes","Carnes","#9a3f24"],["pescado","Pescado y marisco","#2a78bb"],["pasta","Pasta, arroz y cuscús","#df6b34"],["hamburguesas","Hamburguesas y bocados","#c23f3a"],["huevos","Huevos","#b89a1c"],["ensaladas","Ensaladas","#1f9a8b"],["sopas","Sopas, cremas y caldos","#6760c6"],["postres","Postres y panes","#9a56a5"]];
-const TAGS=[["fav","★★★ Favoritas"],["jaraok","Le gusta a Jara"],["peques","Para peques"],["horno","Horno"],["micro","Micro"],["fuego","Fuego"],["airfryer","Airfryer"],["frio","En frío"],["sinazucar","Sin azúcar"],["congelable","Congelable"]];
+const CATS=[["desayunos","Desayunos","#e2a32e"],["dulces","Dulces de horno y micro","#d4608a"],["verduras","Verduras","#3c9650"],["legumbres","Legumbres","#a7773b"],["carnes","Carnes","#9a3f24"],["pescado","Pescado y marisco","#2a78bb"],["pasta","Pasta, arroz y cuscús","#df6b34"],["hamburguesas","Bocados y picoteo","#c23f3a"],["huevos","Huevos","#b89a1c"],["ensaladas","Ensaladas","#1f9a8b"],["sopas","Sopas, cremas y caldos","#6760c6"],["postres","Postres y panes","#9a56a5"]];
+const TAGS=[["fav","★★★ Favoritas"],["jaraok","Le gusta a Jara"],["todo","Por completar"],["peques","Para peques"],["horno","Horno"],["micro","Micro"],["fuego","Fuego"],["airfryer","Airfryer"],["frio","En frío"],["sinazucar","Sin azúcar"],["congelable","Congelable"]];
 const TL=Object.fromEntries(TAGS.map(([k,v])=>[k,k==="fav"?"★★★":v]));TL.jaraok="A Jara le gusta";
 const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
 const GR=[["verdura","Verdura","#3c9650"],["fruta","Fruta","#e2a32e"],["legumbre","Legumbre","#a7773b"],["pescado","Pescado","#2a78bb"],["carne","Carne","#c23f3a"],["huevo","Huevo","#b89a1c"],["cereal","Cereal, pan o patata","#df6b34"],["lacteo","Lácteo","#6760c6"],["fsecos","Frutos secos","#8a6a4a"]];
@@ -396,7 +401,7 @@ function build(){
   const m=new Map(SEED.map(r=>[r.id,r]));
   for(const c of Object.values(CH)){if(c.del)m.delete(c.id);else if(c.title)m.set(c.id,c)}
   R=[...m.values()].filter(r=>CM[r.cat]).map(r=>({...r,tags:r.tags||[],ing:r.ing||[],steps:r.steps||[],combos:r.combos||[],pages:r.pages||[],photos:r.photos||[],g:Array.isArray(r.g)?r.g:autoG(r),_s:norm([r.title,...(r.ing||[]),...(r.combos||[]),CM[r.cat][1]].map(plain).join(" "))})).sort((a,b)=>a.title.localeCompare(b.title,"es"));
-  for(const r of R){const v=RATE[r.id];r._t=[...r.tags];if(v?.j===1)r._t.push("jaraok")}
+  for(const r of R){const v=RATE[r.id];r._t=[...r.tags];if(v?.j===1)r._t.push("jaraok");if(!r.ing.length&&!r.steps.length&&!r.combos.length)r._t.push("todo")}
 }
 
 /* ---------- lista ---------- */
@@ -426,6 +431,20 @@ function render(){
 function refresh(){build();drawTabs();render();if(cur&&$("dlg").open){const r=R.find(x=>x.id===cur.id);r?open(r.id,false):$("dlg").close()}}
 
 /* ---------- ficha ---------- */
+let FAM=3;try{FAM=+localStorage.getItem("comensales")||3}catch(e){}
+const FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3};
+const pnum=t=>{const m=t.match(/^(\d+)?\s*([½¼¾⅓])$/);if(m)return(+(m[1]||0))+FR[m[2]];return parseFloat(t.replace(",","."))};
+function fnum(x){if(x>=10)return String(Math.round(x));const w=Math.floor(x+1e-9),r=x-w;const fr=r<.13?"":r<.38?"¼":r<.63?"½":r<.88?"¾":"";const W=r>=.88?w+1:w;return (W||!fr?String(W):"")+fr||"0"}
+const QN=/^(\d+(?:[.,]\d+)?|\d*\s?[½¼¾⅓])(\s*[-–]\s*(\d+(?:[.,]\d+)?))?/;
+function scaleLine(s,f){if(f===1||s.startsWith("#"))return s;const pre=s.startsWith("~")?"~":"",t=plain(s),m=t.match(QN);if(!m)return s;
+  let out=fnum(pnum(m[1].trim())*f);if(m[3])out+="-"+fnum(pnum(m[3])*f);return pre+out+t.slice(m[0].length)}
+const baseServ=r=>{const m=r.serves&&/persona/.test(r.serves)&&r.serves.match(/\d+/);return m?+m[0]:null};
+let SV={};
+function servF(r){const b=baseServ(r),v=SV[r.id];if(b)return(v??FAM)/b;return v??1}
+function servHTML(r){const b=baseServ(r),v=SV[r.id]??(b?FAM:1);
+  return `<div class="serv">${b?`Para <button class="btn" data-sv="-1" aria-label="Menos">−</button><b>${v}</b><button class="btn" data-sv="1" aria-label="Más">+</button> ${v===1?"persona":"personas"}<small>receta original para ${b}</small>`
+   :`Cantidad <button class="btn" data-sv="-1" aria-label="Menos">−</button><b>×${fnum(v)}</b><button class="btn" data-sv="1" aria-label="Más">+</button>`}</div>`}
+const MULT=[.5,1,1.5,2,3,4];
 function li(s){if(s.startsWith("#"))return `<li class="sub">${esc(s.slice(1))}</li>`;const sug=s.startsWith("~");return `<li class="${sug?"sug":""}"><label><input type="checkbox"><span>${sug?'<span class="sg">sugerencia</span>':""}${esc(plain(s))}</span></label></li>`}
 const st=s=>s.startsWith("~")?`<li class="sug"><span><span class="sg">sugerencia</span>${esc(s.slice(1))}</span></li>`:`<li><span>${esc(s)}</span></li>`;
 const pics=r=>[...r.photos.filter(p=>imgSrc(PH[p])).map(p=>[imgSrc(PH[p]),"Foto"]),...r.pages.map(p=>[pg(p),`Página ${p} escrita a mano`])];
@@ -435,7 +454,7 @@ function open(id,push=true){
   <div class="meta">${r.serves?`<span>${/persona/.test(r.serves)?"Para":"Salen"} ${esc(r.serves)}</span>`:""}${r.pages.length?`<span>Página ${r.pages.map(esc).join(" y ")} del cuaderno</span>`:""}${r.tags.map(pill).join("")}${r.g.map(gpill).join("")}</div>
   <div class="rate"><span class="stars" aria-label="Valoración">${[1,2,3].map(n=>`<button data-star="${n}" aria-label="${n} estrellas">${(RATE[r.id]?.s||0)>=n?"★":"☆"}</button>`).join("")}</span><span class="jr">A Jara:<button data-jara="1" aria-pressed="${RATE[r.id]?.j===1}">Le gustó</button><button class="no" data-jara="-1" aria-pressed="${RATE[r.id]?.j===-1}">No le gustó</button></span></div></div>
   <div class="acts"><button class="btn pri" id="ckb"${r.steps.length?"":" disabled"}>Modo cocina</button><button class="btn" id="amb">Al menú</button><button class="btn" id="edb">Editar</button><button class="btn" id="dx" aria-label="Cerrar">✕</button></div></div>
-  <div class="cols"><div><h3>Ingredientes</h3><ul class="ing">${r.ing.map(li).join("")}</ul>
+  <div class="cols"><div><h3>Ingredientes</h3>${r.ing.length?servHTML(r):""}<ul class="ing">${r.ing.map(x=>li(scaleLine(x,servF(r)))).join("")}</ul>
   ${r.combos.length?`<div class="box"><b>Combinaciones</b><ol>${r.combos.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
   ${r.note?`<div class="note${r.note.startsWith("~")?" sug":""}">${r.note.startsWith("~")?'<span class="sg">sugerencia</span>':""}${esc(plain(r.note))}</div>`:""}
   ${pics(r).map(([s,t])=>`<button class="ph" data-src="${esc(s)}"><img src="${esc(s)}" alt="${esc(t)}" loading="lazy"><span>${esc(t)} · toca para ampliar</span></button>`).join("")}</div>
@@ -460,7 +479,7 @@ function drawCook(){const r=cur,n=r.steps.length,s=r.steps[step];
   $("cook").innerHTML=`<div class="ck" style="--c:${CM[r.cat][2]}"><header><h2>${esc(r.title)}</h2><button class="btn" id="cx" aria-label="Salir">✕</button></header>
   <div class="n">Paso ${step+1} de ${n}</div><p class="txt${s.startsWith("~")?" sug":""}">${s.startsWith("~")?'<span class="sg">sugerencia</span> ':""}${esc(plain(s))}</p>${tmrHTML(s)}
   <nav><button class="btn" id="pv"${step?"":" disabled"}>Anterior</button><button class="btn pri" id="nx">${step<n-1?"Siguiente":"Terminar"}</button></nav>
-  <details><summary>Ver ingredientes</summary><ul>${r.ing.filter(x=>!x.startsWith("#")).map(x=>`<li>${esc(plain(x))}</li>`).join("")}</ul></details></div>`}
+  <details><summary>Ver ingredientes</summary><ul>${r.ing.filter(x=>!x.startsWith("#")).map(x=>`<li>${esc(plain(scaleLine(x,servF(r))))}</li>`).join("")}</ul></details></div>`}
 async function cook(){step=0;drawCook();$("cook").showModal();try{wl=await navigator.wakeLock?.request("screen")}catch(e){wl=null}}
 $("cook").addEventListener("close",()=>{try{wl&&wl.release()}catch(e){}wl=null;tick()});
 function move(d){if(!cur)return;const n=cur.steps.length;if(step+d>=n){$("cook").close();return}step=Math.max(0,step+d);drawCook()}
@@ -533,7 +552,10 @@ async function sync(){
     const mm=merge(MENU,remM);const mch=canonM(mm)!==canonM(MENU);MENU=mm;if(mch){await idb.set("menu",MENU);if(view==="menu")drawMenu()}
     const vf=g.files["valoraciones.json"];const vtxt=vf?await readF(vf):"";let remV={};try{remV=JSON.parse(vtxt).days||{}}catch(e){}
     const vm=merge(RATE,remV);const vch=canonM(vm)!==canonM(RATE);RATE=vm;if(vch)await idb.set("rate",RATE);
-    const out=canon(CH),mout=canonM(MENU),vout=canonM(RATE),files={};if(out!==rtxt)files["recetario.json"]={content:out};if(vout!==vtxt&&(vtxt||Object.keys(RATE).length))files["valoraciones.json"]={content:vout};if(mout!==mtxt&&(mtxt||Object.keys(MENU).length))files["menu.json"]={content:mout};
+    const cf=g.files["compra.json"];const ctxt=cf?await readF(cf):"";let remC={};try{remC=JSON.parse(ctxt).days||{}}catch(e){}
+    const cm=merge(SHOP,remC);const cch=canonM(cm)!==canonM(SHOP);SHOP=cm;if(cch){await idb.set("shop",SHOP);if(view==="menu")drawMenu()}
+    const cout=canonM(SHOP);
+    const out=canon(CH),mout=canonM(MENU),vout=canonM(RATE),files={};if(cout!==ctxt&&(ctxt||Object.keys(SHOP).length))files["compra.json"]={content:cout};if(out!==rtxt)files["recetario.json"]={content:out};if(vout!==vtxt&&(vtxt||Object.keys(RATE).length))files["valoraciones.json"]={content:vout};if(mout!==mtxt&&(mtxt||Object.keys(MENU).length))files["menu.json"]={content:mout};
     if(Object.keys(files).length)await gh(`/gists/${SY.gistId}`,{method:"PATCH",body:{files}});
     SY.err=null;SY.last=Date.now();await idb.set("sync",SY);if(changed||got||vch)refresh();
     status("ok","Sincronizado "+new Date(SY.last).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}));
@@ -564,6 +586,7 @@ function drawSet(){
    <label class="fld"><span>Tengo un código</span><textarea id="slc" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="RT1:…"></textarea></label>
    <div class="row"><button class="btn" id="slp">Pegar</button><button class="btn pri" id="slk">Usar código</button></div>`}
   <p class="msg" id="smsg"></p></section>
+  <section class="sec"><h3>Comensales</h3><p>Para cuántos se calculan las cantidades de las recetas y los ingredientes de la semana.</p><div class="row serv"><button class="btn" data-fam="-1" aria-label="Menos">−</button><b>${FAM}</b><button class="btn" data-fam="1" aria-label="Más">+</button> raciones</div></section>
   <section class="sec"><h3>Aspecto</h3><div class="row">${[["auto","Automático"],["light","Claro"],["dark","Oscuro"]].map(([k,n])=>`<button class="f" data-theme-set="${k}" aria-pressed="${(localStorage.getItem("tema")||"auto")===k}">${n}</button>`).join("")}</div></section>
   <section class="sec"><h3>Instalar como app</h3><p>Así se abre desde la pantalla de inicio y funciona sin internet.</p>
    ${instEv?`<div class="row"><button class="btn pri" id="sin">Instalar</button></div>`:`<p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».<br><b>Samsung Internet:</b> menú ≡ → «Añadir página a» → «Pantalla de inicio».<br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>`}</section>
@@ -583,7 +606,7 @@ async function setAct(id){
     if(id==="soff")return ask("¿Desconectar este móvil de GitHub?","Desconectar",async()=>{SY=null;await idb.set("sync",null);status("","Sin conectar");drawSet();$("set").open||$("set").showModal()});
     if(id==="sin"){instEv.prompt();await instEv.userChoice;instEv=null;return drawSet()}
     if(id==="sdl"){const ph={};Object.values(CH).forEach(r=>(r.photos||[]).forEach(p=>PH[p]&&(ph[p]=PH[p])));
-      const b=new Blob([JSON.stringify({app:"recetario-teresa",v:1,changes:CH,menu:MENU,rate:RATE,photos:ph})],{type:"application/json"});
+      const b=new Blob([JSON.stringify({app:"recetario-teresa",v:1,changes:CH,menu:MENU,rate:RATE,shop:SHOP,photos:ph})],{type:"application/json"});
       const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`recetario-copia-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
     if(id==="sim")return $("imp").click();
   }catch(e){m(e.message||"No ha funcionado.")}
@@ -592,7 +615,7 @@ $("imp").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const o=JSON.parse(await f.text());if(o.app!=="recetario-teresa")throw 0;
     for(const[k,v]of Object.entries(o.photos||{}))if(imgSrc(v)){PH[k]=v;await idb.set("ph:"+k,v)}
-    CH=merge(CH,o.changes);await idb.set("changes",CH);MENU=merge(MENU,o.menu||{});await idb.set("menu",MENU);RATE=merge(RATE,o.rate||{});await idb.set("rate",RATE);refresh();toast("Copia importada");later();
+    CH=merge(CH,o.changes);await idb.set("changes",CH);MENU=merge(MENU,o.menu||{});await idb.set("menu",MENU);RATE=merge(RATE,o.rate||{});await idb.set("rate",RATE);SHOP=merge(SHOP,o.shop||{});await idb.set("shop",SHOP);refresh();toast("Copia importada");later();
   }catch(err){toast("Ese archivo no es una copia del recetario")}
 });
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;if($("set").open)drawSet()});
@@ -614,7 +637,7 @@ function nextMeal(){const h=new Date().getHours()+new Date().getMinutes()/60;ret
 const canonM=o=>JSON.stringify({v:1,days:Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]))});
 const items=(d,k)=>(MENU[d]?.m?.[k])||[];
 function dish(it,rep){
-  const r=it.r&&R.find(x=>x.id===it.r);const pq=(rep?'<span class="rp">repe</span>':"")+(it.p?'<span class="p peques">Peques</span>':"");
+  const r=it.r&&R.find(x=>x.id===it.r);const pq=(it.s?'<span class="p sob">Sobras</span>':"")+(rep&&!it.s?'<span class="rp">repe</span>':"")+(it.p?'<span class="p peques">Peques</span>':"");
   if(r)return `<button class="dish" data-id="${esc(r.id)}" style="--c:${CM[r.cat][2]}">${icon(r.cat)}<span>${esc(r.title)}</span>${pq}</button>`;
   if(it.r)return `<span class="dish txt"><s>${esc(it.n||"Receta")}</s>${pq}</span>`;
   return `<span class="dish txt"><span>${esc(it.t)}</span>${pq}</span>`;
@@ -638,18 +661,19 @@ function scrollToday(){const w=$("menu").querySelector(".week"),td=w&&(w.querySe
 const BASIC=/^(aceite( de oliva)?|aove|sal|pimienta|sal y pimienta|aceite y sal|aceite, sal y pimienta|aceite de oliva y sal|aceite de oliva, sal y pimienta|agua|un poco de agua|sal, pimienta.*)$/;
 function shopList(w0){const map=new Map(),txt=new Set(),basic=new Set();
   for(let i=0;i<7;i++){const d=addD(w0,i);for(const[k]of MEALS)for(const it of items(d,k)){const r=it.r&&R.find(x=>x.id===it.r);
-    if(!r){if(it.t)txt.add(it.t);continue}let opt=false;
+    if(it.s)continue;
+    if(!r){if(it.t)txt.add(it.t);continue}let opt=false;const sf=baseServ(r)?FAM/baseServ(r):1;
     for(const raw of r.ing){if(raw.startsWith("#")){opt=/opcional|para servir|solo mayores/i.test(raw);continue}if(opt)continue;
-      const lab=plain(raw).replace(/\s*\(sugerencia\)\s*/,"").trim();if(!norm(lab))continue;
+      const lab=plain(scaleLine(raw,sf)).replace(/\s*\(sugerencia\)\s*/,"").trim();if(!norm(lab))continue;
       if(BASIC.test(norm(lab))){basic.add(lab);continue}
       const[base,qty]=splitQ(lab),key=norm(base).replace(/(es|s)\b/g,"").replace(/\s+/g," ").trim();
       const e=map.get(key)||{lab:base[0].toUpperCase()+base.slice(1),rs:[]};e.rs.push(qty?`${qty} (${r.title})`:r.title);map.set(key,e)}}}
   return{list:[...map.entries()].map(([k,e])=>({k,lab:e.lab,rs:[...new Set(e.rs)]})).sort((a,b)=>a.lab.localeCompare(b.lab,"es")),txt:[...txt],basic:[...basic]}}
-const QRE=/^((?:\d+(?:[.,]\d+)?|[½¼¾⅓]|\d+[½¼¾]|un|una|unos|unas|medio|media)(?:\s*[-–]\s*\d+)?\s*(?:(?:kg|g|gr|ml|l|cl)\b|cucharadas?|cucharaditas?|tazas?|vasos?|dientes?|botes?|latas?|lonchas?|ramas?|hojas?|filetes?|pu[nñ]ados?|chorros?|chorritos?|pizcas?|sobres?|l[aá]minas?)?\.?\s*(?:de\s+)?)/i;
+const QRE=/^((?:\d+\s?[½¼¾⅓]|\d+(?:[.,]\d+)?|[½¼¾⅓]|un|una|unos|unas|medio|media)(?:\s*[-–]\s*\d+)?\s*(?:(?:kg|g|gr|ml|l|cl)\b|cucharadas?|cucharaditas?|tazas?|vasos?|dientes?|botes?|latas?|lonchas?|ramas?|hojas?|filetes?|pu[nñ]ados?|chorros?|chorritos?|pizcas?|sobres?|l[aá]minas?)?\.?\s*(?:de\s+)?)/i;
 function splitQ(t){t=t.replace(/^(un poco de|un pu[nñ]ado de|unas gotas de)\s+/i,m=>"");const m=t.match(QRE);if(m&&m[1].trim()&&t.length>m[1].length)return[t.slice(m[1].length).replace(/^de\s+/i,"").trim(),m[1].trim().replace(/\s+de$/i,"")];return[t,""]}
-const haveK=w0=>"tengo:"+w0;
-function getHave(w0){try{return new Set(JSON.parse(localStorage.getItem(haveK(w0))||"[]"))}catch(e){return new Set()}}
-function setHave(w0,set){try{localStorage.setItem(haveK(w0),JSON.stringify([...set]))}catch(e){}}
+let SHOP={};
+function getHave(w0){return new Set(SHOP[w0]?.h||[])}
+async function setHave(w0,set){SHOP[w0]={w:w0,h:[...set],u:Date.now()};await idb.set("shop",SHOP);later()}
 function shopHTML(w0){const{list,txt,basic}=shopList(w0),have=getHave(w0),miss=list.filter(x=>!have.has(x.k)).length;
   if(!list.length&&!txt.length)return `<section class="shop"><h3>Ingredientes de la semana</h3><p class="empty-s">Cuando pongas recetas en el menú, aquí saldrán sus ingredientes.</p></section>`;
   return `<section class="shop"><div class="shh"><h3>Ingredientes de la semana</h3><span>${miss} por comprar · ${list.length-miss} en casa</span></div>
@@ -670,7 +694,7 @@ function editMeal(d,k){ME={d,k,items:JSON.parse(JSON.stringify(items(d,k)))};
   <div class="res" id="mres"></div>
   <div class="foot"><button class="btn danger" id="meclr">Vaciar</button><div><button class="btn" id="mex2">Cancelar</button><button class="btn pri" id="meok">Guardar</button></div></div></div>`;
   drawMEL();drawRes();$("me").showModal()}
-function drawMEL(){$("mpl").innerHTML=MAINM.has(ME.k)&&ME.items.length?(()=>{const pl=plateOf(ME.items);return plateSVG(pl)+" "+plateTxt(pl)})():"";$("mel").innerHTML=ME.items.length?ME.items.map((it,i)=>`<li>${dish(it).replace(/data-id="[^"]*"/,"")}<span class="chk"><label><input type="checkbox" data-pq="${i}"${it.p?" checked":""}>Peques</label></span>${!it.r&&it.t?`<button class="btn" data-svi="${i}" title="Guardar en el recetario">Guardar</button>`:""}<button class="btn" data-upi="${i}" aria-label="Subir"${i?"":" disabled"}>↑</button><button class="btn" data-rmi="${i}" aria-label="Quitar">✕</button></li>`).join(""):'<li class="empty-s" style="display:block">Todavía no hay nada.</li>'}
+function drawMEL(){$("mpl").innerHTML=MAINM.has(ME.k)&&ME.items.length?(()=>{const pl=plateOf(ME.items);return plateSVG(pl)+" "+plateTxt(pl)})():"";$("mel").innerHTML=ME.items.length?ME.items.map((it,i)=>`<li>${dish(it).replace(/data-id="[^"]*"/,"")}<span class="chk"><label><input type="checkbox" data-pq="${i}"${it.p?" checked":""}>Peques</label></span>${!it.r&&it.t?`<button class="btn" data-svi="${i}" title="Guardar en el recetario">Guardar</button>`:""}${!it.s?`<button class="btn" data-lo="${i}" title="Guardar sobras para otro día">Sobras</button>`:""}<button class="btn" data-upi="${i}" aria-label="Subir"${i?"":" disabled"}>↑</button><button class="btn" data-rmi="${i}" aria-label="Quitar">✕</button></li>`).join(""):'<li class="empty-s" style="display:block">Todavía no hay nada.</li>'}
 function matches(q){const w=norm(q).split(/\s+/).filter(Boolean);if(!w.length)return[];return R.filter(r=>w.every(x=>r._s.includes(x))).sort((a,b)=>(norm(b.title).includes(w[0])-norm(a.title).includes(w[0]))||a.title.localeCompare(b.title,"es")).slice(0,6)}
 function guessCat(t,k){const n=norm(t),g=textG(t);if(["desayuno","merienda","almuerzo"].includes(k))return /bizcocho|galleta|muffin|tarta|magdalena|tortita|bollo/.test(n)?"dulces":"desayunos";
   if(/ensalad/.test(n))return"ensaladas";if(/sopa|crema|pure|caldo/.test(n))return"sopas";if(/arroz|pasta|macarron|espagueti|cuscus|lasana|fideo|risotto|pizza/.test(n))return"pasta";
@@ -683,6 +707,14 @@ function resBtn(r,why){const rp=repeatInfo(r.id,ME.d);return `<button class="dis
 function drawRes(){const q=$("mq").value.trim();$("mres").innerHTML=q?matches(q).map(r=>resBtn(r)).join("")+newRHTML(q):`<div class="sugh">Sugerencias para ${MN[ME.k].toLowerCase()}<button class="mini" id="mesh">Otras</button></div>`+suggest(ME.d+(ME.sh||""),ME.k,ME.items).map(([r,,why])=>resBtn(r,why)).join("")}
 function addItem(it){if(it.r){const rp=repeatInfo(it.r,ME.d);if(rp)toast("Ojo: "+rp)}ME.items.push(it);$("mq").value="";drawMEL();drawRes()}
 async function saveME(){setDay(ME.d,{...(MENU[ME.d]?.m||{}),[ME.k]:ME.items});$("me").close();await saveMenu();toast("Menú guardado")}
+function leftDlg(i){const it=ME.items[i],nd=ME.k==="comida"?ME.d:addD(ME.d,1),nk=ME.k==="comida"?"cena":ME.k;
+  $("mx").innerHTML=`<div class="sheet"><header><h2>Sobras</h2><button class="btn" id="mxx" aria-label="Cerrar">✕</button></header><p>¿Cuándo os coméis lo que sobre de <b>${esc(it.n||it.t)}</b>? No cuenta otra vez en los ingredientes.</p>
+  <div class="two"><label class="fld"><span>Día</span><input type="date" id="mxd" value="${nd}" style="font:16px Figtree,sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>
+  <label class="fld"><span>Comida</span><select id="mxk">${MEALS.map(([k,n])=>`<option value="${k}"${k===nk?" selected":""}>${n}</option>`).join("")}</select></label></div>
+  <div class="foot"><span></span><div><button class="btn" id="mxx2">Cancelar</button><button class="btn pri" id="mxlo" data-i="${i}">Guardar sobras</button></div></div></div>`;$("mx").showModal()}
+async function saveLeft(i){const d=$("mxd").value,k=$("mxk").value;if(!d)return;const it={...ME.items[i],s:1};
+  if(d===ME.d&&k===ME.k){ME.items.push(it);drawMEL()}else setDay(d,{...(MENU[d]?.m||{}),[k]:[...items(d,k),it]});
+  $("mx").close();await saveMenu();toast(`Sobras para la ${MN[k].toLowerCase()} del ${fmt(d,{weekday:"long"})}`)}
 /* añadir receta al menú */
 function addToMenu(r){$("mx").innerHTML=`<div class="sheet"><header><h2>Añadir al menú</h2><button class="btn" id="mxx" aria-label="Cerrar">✕</button></header><p><b>${esc(r.title)}</b></p>
   <div class="two"><label class="fld"><span>Día</span><input type="date" id="mxd" value="${today()}" style="font:16px Figtree,sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>
@@ -710,7 +742,7 @@ function plateTxt(pl){const f=[!pl.v&&"verdura",!pl.p&&"proteína",!pl.h&&"cerea
 const GOALS=[["legumbre","Legumbres",4,"min"],["pescado","Pescado",3,"min"],["fsecos","Frutos secos",3,"min"],["carne","Carne",3,"max"],["huevo","Huevos",4,"max"]];
 function weekCount(w0){const c={};for(let i=0;i<7;i++){const d=addD(w0,i);for(const[k]of MEALS){const g=new Set(items(d,k).flatMap(itG));g.forEach(x=>c[x]=(c[x]||0)+1)}}return c}
 function gbarHTML(w0){const c=weekCount(w0);return `<div class="gbar">${GOALS.map(([k,n,goal,typ])=>{const v=c[k]||0,over=typ==="max"&&v>goal,col=over?"var(--red)":typ==="min"&&v>=goal?"#2f9e44":GM[k][2];return `<div class="${over?"over":""}"><div class="top">${esc(n)}<span>${v} ${typ==="min"?"de "+goal:"· máx. "+goal}</span></div><div class="tr"><i style="--gc:${col};width:${Math.min(100,v/goal*100)}%"></i></div></div>`}).join("")}<small>Raciones de la semana según AESAN (adultos sanos).</small></div>`}
-function weekRecipes(w0){const m={};for(let i=0;i<7;i++){const d=addD(w0,i);for(const[k]of MEALS)for(const it of items(d,k))if(it.r)(m[it.r]=m[it.r]||[]).push(d)}return m}
+function weekRecipes(w0){const m={};for(let i=0;i<7;i++){const d=addD(w0,i);for(const[k]of MEALS)for(const it of items(d,k))if(it.r&&!it.s)(m[it.r]=m[it.r]||[]).push(d)}return m}
 const dayName=d=>fmt(d,{weekday:"long"});
 function repeatInfo(id,d){const w0=monday(d),cur=(weekRecipes(w0)[id]||[]).filter(x=>!(ME&&x===ME.d));if(cur.length)return `ya está el ${dayName(cur[0])}`;if(weekRecipes(addD(w0,-7))[id])return "la semana pasada";return ""}
 function suggest(dk,k,cur){
@@ -733,6 +765,9 @@ document.addEventListener("click",async e=>{
   if(t.dataset.meal){const[d,k]=t.dataset.meal.split("|");return editMeal(d,k)}
   if(t.dataset.cpday)return copyDlg("day",t.dataset.cpday);
   if(t.dataset.addr){const r=R.find(x=>x.id===t.dataset.addr);return r&&addItem({r:r.id,n:r.title})}
+  if(t.dataset.lo!==undefined)return leftDlg(+t.dataset.lo);
+  if(t.dataset.sv&&cur){const b=baseServ(cur),v=SV[cur.id]??(b?FAM:1),d=+t.dataset.sv;if(b)SV[cur.id]=Math.max(1,Math.min(20,v+d));else{const i=MULT.indexOf(v);SV[cur.id]=MULT[Math.max(0,Math.min(MULT.length-1,(i<0?1:i)+d))]}return open(cur.id,false)}
+  if(t.dataset.fam){FAM=Math.max(1,Math.min(12,FAM+ +t.dataset.fam));try{localStorage.setItem("comensales",FAM)}catch(e){}SV={};drawSet();if(view==="menu")drawMenu();return}
   if(t.dataset.svi!==undefined){const it=ME.items.splice(+t.dataset.svi,1)[0];drawMEL();$("mq").value=it.t;drawRes();$("mcat")?.focus();return}
   if(t.dataset.rmi!==undefined){ME.items.splice(+t.dataset.rmi,1);return drawMEL()}
   if(t.dataset.upi!==undefined){const i=+t.dataset.upi;if(i>0){[ME.items[i-1],ME.items[i]]=[ME.items[i],ME.items[i-1]]}return drawMEL()}
@@ -747,6 +782,7 @@ document.addEventListener("click",async e=>{
     add(){edit(null)},fbtn(){const f=$("filters"),o=f.classList.toggle("closed");$("fbtn").setAttribute("aria-expanded",!o)},edb(){edit(cur)},ex(){$("ed").close()},ex2(){$("ed").close()},setb(){drawSet();$("set").showModal()},
     async shcp(){const have=getHave(wk),l=shopList(wk).list.filter(x=>!have.has(x.k)).map(x=>"- "+x.lab).join("\n");if(!l)return toast("No falta nada");try{await navigator.clipboard.writeText(l);toast("Lista copiada: pégala en tu app de la compra")}catch(e){toast("No he podido copiar")}},
     shclr(){setHave(wk,new Set());drawMenu()},
+    mxlo(){saveLeft(+t.dataset.i)},
     mesh(){ME.sh=(ME.sh||"")+"x";drawRes()},
     tgo(){let m=t.dataset.min;if(m==="ask"){m=0}if(!m){$("cook").querySelector(".tmr").innerHTML=`<span class="tbox">${[1,3,5,10,15,20,30].map(n=>`<button class="btn" data-tq="${n}">${n}′</button>`).join("")}</span>`;return}startT(+m,cur?.title||"");drawCook()},
     tplus(){if(TMR){TMR.end=Math.max(TMR.end,Date.now())+60000;TMR.done=false;tick()}},tstop(){TMR=null;tick();if($("cook").open)drawCook()},tchip(){if(TMR?.done){TMR=null;tick()}else toast("Quedan "+mmss((TMR.end-Date.now())/1000))},
@@ -780,7 +816,8 @@ try{setTheme(localStorage.getItem("tema")||"auto")}catch(e){}
 /* ---------- arranque ---------- */
 (async()=>{
   try{SEED=await (await fetch("recetas.json")).json()}catch(e){$("out").innerHTML='<p class="empty">No se han podido cargar las recetas. Recarga la página.</p>';return}
-  try{CH=(await idb.get("changes"))||{};MENU=(await idb.get("menu"))||{};RATE=(await idb.get("rate"))||{};SY=(await idb.get("sync"))||null;
+  try{CH=(await idb.get("changes"))||{};MENU=(await idb.get("menu"))||{};RATE=(await idb.get("rate"))||{};SHOP=(await idb.get("shop"))||{};
+    try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith("tengo:")){const w=k.slice(6);if(!SHOP[w])SHOP[w]={w,h:JSON.parse(localStorage.getItem(k)||"[]"),u:Date.now()};localStorage.removeItem(k)}}await idb.set("shop",SHOP)}catch(e){}SY=(await idb.get("sync"))||null;
     const ids=new Set();Object.values(CH).forEach(r=>(r.photos||[]).forEach(p=>ids.add(p)));
     for(const p of ids){const v=await idb.get("ph:"+p);if(v)PH[p]=v}
   }catch(e){toast("Este navegador no deja guardar recetas nuevas")}
