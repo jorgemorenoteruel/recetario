@@ -304,6 +304,9 @@ dialog[open]>*{animation:up .28s cubic-bezier(.2,.8,.2,1)}
 .p.sob{background:#6c8ebf33;color:var(--ink)}
 .p.kc{background:var(--chip);color:var(--soft)}
 .kd{font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.kd.big{font-size:13.5px;font-weight:600;padding:4px 10px}
+.wkbar .kd.big{width:100%;order:9;background:none;padding:0;color:var(--soft)}
+.warn{background:color-mix(in srgb,#e2a32e 18%,transparent);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -402,7 +405,7 @@ const canon=o=>JSON.stringify({v:1,changes:Object.fromEntries(Object.keys(o).sor
 let FILLS={};
 async function applyFills(){let n=0;for(const r of Object.values(CH)){if(r.del||(r.ing||[]).length||(r.steps||[]).length||(r.combos||[]).length)continue;const f=FILLS[norm(r.title).replace(/\s+/g," ").trim()];if(!f)continue;
   Object.assign(r,{ing:f.ing,steps:f.steps,combos:f.combos||[],tags:[...new Set([...(r.tags||[]),...(f.tags||[])])],serves:f.serves||r.serves,note:f.note||r.note,kcal:f.kcal,u:Date.now()});n++}
-  if(n){await idb.set("changes",CH);later();toast(`He completado ${n} receta${n>1?"s":""}`);refresh()}return n}
+  if(n){await idb.set("changes",CH);later();toast(`He completado ${n} receta${n>1?"s":""}`);refresh();if(view==="menu")drawMenu()}return n}
 function build(){
   const m=new Map(SEED.map(r=>[r.id,r]));
   for(const c of Object.values(CH)){if(c.del)m.delete(c.id);else if(c.title)m.set(c.id,c)}
@@ -592,6 +595,7 @@ function drawSet(){
    <label class="fld"><span>Tengo un código</span><textarea id="slc" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="RT1:…"></textarea></label>
    <div class="row"><button class="btn" id="slp">Pegar</button><button class="btn pri" id="slk">Usar código</button></div>`}
   <p class="msg" id="smsg"></p></section>
+  <section class="sec"><h3>Versión</h3><p>Versión 15. Si algo no se ve como debería, actualiza.</p><div class="row"><button class="btn" id="supd">Buscar actualización</button></div></section>
   <section class="sec"><h3>Comensales</h3><p>Para cuántos se calculan las cantidades de las recetas y los ingredientes de la semana.</p><div class="row serv"><button class="btn" data-fam="-1" aria-label="Menos">−</button><b>${FAM}</b><button class="btn" data-fam="1" aria-label="Más">+</button> raciones</div></section>
   <section class="sec"><h3>Aspecto</h3><div class="row">${[["auto","Automático"],["light","Claro"],["dark","Oscuro"]].map(([k,n])=>`<button class="f" data-theme-set="${k}" aria-pressed="${(localStorage.getItem("tema")||"auto")===k}">${n}</button>`).join("")}</div></section>
   <section class="sec"><h3>Instalar como app</h3><p>Así se abre desde la pantalla de inicio y funciona sin internet.</p>
@@ -603,6 +607,7 @@ async function setAct(id){
   const m=t=>{const e=$("smsg");if(e)e.textContent=t};
   try{
     if(id==="sx")return $("set").close();
+    if(id==="supd"){m("Actualizando…");try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload();return}
     if(id==="sn")return sync();
     if(id==="scn"){m("Conectando…");await connect($("stk").value);return drawSet()}
     if(id==="slp"){try{$("slc").value=await navigator.clipboard.readText()}catch(e){m("Mantén pulsado el recuadro y elige «Pegar».")}return}
@@ -655,9 +660,9 @@ function drawMenu(){
   const t=today(),nm=nextMeal();if(!wk)wk=monday(t);
   const days=[0,1,2,3,4,5,6].map(i=>addD(wk,i));const end=days[6];
   const lab=`${fmt(wk,{day:"numeric",month:"short"})} – ${fmt(end,{day:"numeric",month:"short"})}`;
-  $("menu").innerHTML=`<article class="hoy"><header><h2>Hoy, ${esc(fLong(t))}</h2><span class="now">Ahora toca: ${MN[nm].toLowerCase()}</span><button class="btn pri" data-meal="${t}|${nm}">¿Qué hago hoy?</button><button class="mini" data-cpday="${t}">Copiar día</button></header>
+  $("menu").innerHTML=`<article class="hoy"><header><h2>Hoy, ${esc(fLong(t))}</h2>${dayKN(t)?`<span class="kd big">≈ ${kfmt(dayKN(t))} kcal hoy</span>`:""}<span class="now">Ahora toca: ${MN[nm].toLowerCase()}</span><button class="btn pri" data-meal="${t}|${nm}">¿Qué hago hoy?</button><button class="mini" data-cpday="${t}">Copiar día</button></header>
   <div class="meals">${MEALS.map(([k])=>mealBlock(t,k,k===nm)).join("")}</div></article>
-  <div class="wkbar"><b>Semana del ${esc(lab)}</b><button class="btn" id="wprev" aria-label="Semana anterior">‹</button><button class="btn" id="wtoday"${wk===monday(t)?" disabled":""}>Esta semana</button><button class="btn" id="wnext" aria-label="Semana siguiente">›</button><button class="btn" id="wcopy">Copiar semana</button></div>
+  <div class="wkbar"><b>Semana del ${esc(lab)}</b>${(()=>{const ks=days.map(dayKN),tot=ks.reduce((a,b)=>a+b,0),nd=ks.filter(Boolean).length;return tot?`<span class="kd big" title="Suma orientativa de las recetas con calorías">≈ ${kfmt(tot)} kcal en la semana · ${kfmt(tot/nd)} de media por día con menú</span>`:""})()}<button class="btn" id="wprev" aria-label="Semana anterior">‹</button><button class="btn" id="wtoday"${wk===monday(t)?" disabled":""}>Esta semana</button><button class="btn" id="wnext" aria-label="Semana siguiente">›</button><button class="btn" id="wcopy">Copiar semana</button></div>
   ${gbarHTML(wk)}
   <div class="week" data-wk="${wk}">${days.map(d=>`<article class="day${d===t?" today":d<t?" past":""}"><header><b>${esc(fmt(d,{weekday:"long"}))}</b><span>${esc(fmt(d,{day:"numeric",month:"short"}))}</span>${dayK(d)}<button class="mini" data-cpday="${d}">Copiar</button></header>${MEALS.map(([k])=>mealBlock(d,k,d===t&&k===nm)).join("")}</article>`).join("")}</div>
   ${shopHTML(wk)}`;
@@ -665,29 +670,32 @@ function drawMenu(){
 }
 function scrollToday(){const w=$("menu").querySelector(".week"),td=w&&(w.querySelector(".today")||w.firstElementChild);if(td&&matchMedia("(max-width:700px)").matches)td.parentElement.scrollLeft=td.offsetLeft-16}
 const BASIC=/^(aceite( de oliva)?|aove|sal|pimienta|sal y pimienta|aceite y sal|aceite, sal y pimienta|aceite de oliva y sal|aceite de oliva, sal y pimienta|agua|un poco de agua|sal, pimienta.*)$/;
-function shopList(w0){const map=new Map(),txt=new Set(),basic=new Set();
+function shopList(w0){const map=new Map(),txt=new Set(),basic=new Set(),empty=new Set();
   for(let i=0;i<7;i++){const d=addD(w0,i);for(const[k]of MEALS)for(const it of items(d,k)){const r=it.r&&R.find(x=>x.id===it.r);
     if(it.s)continue;
-    if(!r){if(it.t)txt.add(it.t);continue}let opt=false;const sf=baseServ(r)?FAM/baseServ(r):1;
+    if(!r){if(it.t)txt.add(it.t);else if(it.n)txt.add(it.n);continue}if(!r.ing.length){empty.add(r.title);continue}let opt=false;const sf=baseServ(r)?FAM/baseServ(r):1;
     for(const raw of r.ing){if(raw.startsWith("#")){opt=/opcional|para servir|solo mayores/i.test(raw);continue}if(opt)continue;
       const lab=plain(scaleLine(raw,sf)).replace(/\s*\(sugerencia\)\s*/,"").trim();if(!norm(lab))continue;
       if(BASIC.test(norm(lab))){basic.add(lab);continue}
       const[base,qty]=splitQ(lab),key=norm(base).replace(/(es|s)\b/g,"").replace(/\s+/g," ").trim();
       const e=map.get(key)||{lab:base[0].toUpperCase()+base.slice(1),rs:[]};e.rs.push(qty?`${qty} (${r.title})`:r.title);map.set(key,e)}}}
-  return{list:[...map.entries()].map(([k,e])=>({k,lab:e.lab,rs:[...new Set(e.rs)]})).sort((a,b)=>a.lab.localeCompare(b.lab,"es")),txt:[...txt],basic:[...basic]}}
+  return{list:[...map.entries()].map(([k,e])=>({k,lab:e.lab,rs:[...new Set(e.rs)]})).sort((a,b)=>a.lab.localeCompare(b.lab,"es")),txt:[...txt],basic:[...basic],empty:[...empty]}}
 const QRE=/^((?:\d+\s?[½¼¾⅓]|\d+(?:[.,]\d+)?|[½¼¾⅓]|un|una|unos|unas|medio|media)(?:\s*[-–]\s*\d+)?\s*(?:(?:kg|g|gr|ml|l|cl)\b|cucharadas?|cucharaditas?|tazas?|vasos?|dientes?|botes?|latas?|lonchas?|ramas?|hojas?|filetes?|pu[nñ]ados?|chorros?|chorritos?|pizcas?|sobres?|l[aá]minas?)?\.?\s*(?:de\s+)?)/i;
 function splitQ(t){t=t.replace(/^(un poco de|un pu[nñ]ado de|unas gotas de)\s+/i,m=>"");const m=t.match(QRE);if(m&&m[1].trim()&&t.length>m[1].length)return[t.slice(m[1].length).replace(/^de\s+/i,"").trim(),m[1].trim().replace(/\s+de$/i,"")];return[t,""]}
 let SHOP={};
 function getHave(w0){return new Set(SHOP[w0]?.h||[])}
 async function setHave(w0,set){SHOP[w0]={w:w0,h:[...set],u:Date.now()};await idb.set("shop",SHOP);later()}
-function shopHTML(w0){const{list,txt,basic}=shopList(w0),have=getHave(w0),miss=list.filter(x=>!have.has(x.k)).length;
-  if(!list.length&&!txt.length)return `<section class="shop"><h3>Ingredientes de la semana</h3><p class="empty-s">Cuando pongas recetas en el menú, aquí saldrán sus ingredientes.</p></section>`;
+function shopHTML(w0){const{list,txt,basic,empty}=shopList(w0),have=getHave(w0),miss=list.filter(x=>!have.has(x.k)).length;
+  if(!list.length&&!txt.length&&!empty.length)return `<section class="shop"><h3>Ingredientes de la semana</h3><p class="empty-s">Cuando pongas recetas en el menú, aquí saldrán sus ingredientes.</p></section>`;
   return `<section class="shop"><div class="shh"><h3>Ingredientes de la semana</h3><span>${miss} por comprar · ${list.length-miss} en casa</span></div>
   <p class="empty-s">Marca lo que ya tienes. Lo que quede sin marcar es lo que te falta.</p>
   <ul class="shl">${list.map(x=>`<li class="${have.has(x.k)?"on":""}"><label><input type="checkbox" data-have="${esc(x.k)}"${have.has(x.k)?" checked":""}><span>${esc(x.lab)}<small>${esc(x.rs.join(" · "))}</small></span></label></li>`).join("")}</ul>
   ${basic.length?`<p class="empty-s">Despensa: ${esc(basic.join(", "))}.</p>`:""}
+  ${empty.length?`<p class="warn">Estas recetas aún no tienen ingredientes, así que no salen en la lista: ${esc(empty.join(", "))}. Ábrelas y complétalas en Editar.</p>`:""}
   ${txt.length?`<p class="empty-s">Platos sin receta (revisa tú qué llevan): ${esc(txt.join(", "))}.</p>`:""}
   <div class="row"><button class="btn pri" id="shcp">Copiar lo que falta</button><button class="btn" id="shclr">Desmarcar todo</button></div></section>`}
+function dayKN(d){let t=0,n=0;for(const[k]of MEALS)for(const it of items(d,k)){if(it.p)continue;const r=it.r&&R.find(x=>x.id===it.r);if(r?.kcal){t+=r.kcal;n++}}return n?t:0}
+const kfmt=x=>(Math.round(x/10)*10).toLocaleString("es-ES");
 function dayK(d){let t=0,n=0;for(const[k]of MEALS)for(const it of items(d,k)){if(it.p)continue;const r=it.r&&R.find(x=>x.id===it.r);if(r?.kcal){t+=r.kcal;n++}}return n?`<span class="kd" title="Suma orientativa de las recetas con calorías">≈${Math.round(t/10)*10} kcal</span>`:""}
 function setView(v){view=v;document.body.dataset.view=v;try{localStorage.setItem("vista",v)}catch(e){}$("vrec").setAttribute("aria-pressed",v==="rec");$("vmenu").setAttribute("aria-pressed",v==="menu");if(v==="menu"){drawMenu();scrollToday()}window.scrollTo(0,0)}
 async function saveMenu(){await idb.set("menu",MENU);if(view==="menu")drawMenu();later()}
